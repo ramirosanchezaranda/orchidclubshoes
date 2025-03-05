@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom global styles */
+@layer base {
+  body {
+    @apply bg-neutral-bg text-neutral-text font-sans-primary;
+    line-height: 1.6;
+    letter-spacing: 0.5px;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply transition-all duration-300 ease-in-out;
+    
+    &:hover {
+      @apply scale-105;
+    }
+  }
+
+  .section-fade {
+    @apply opacity-0 translate-y-10 transition-all duration-700 ease-out;
+    
+    &.visible {
+      @apply opacity-100 translate-y-0;
+    }
+  }
+}
+
+@layer utilities {
+  .text-heading {
+    @apply font-sans-secondary font-light tracking-tight;
+  }
+}
+
+// Responsive images
+img {
+  @apply max-w-full h-auto;
+}
