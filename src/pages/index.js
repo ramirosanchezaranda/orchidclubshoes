@@ -245,7 +245,7 @@ export default function Home() {
                             {images.map((_, index) => (
                               <button 
                                 key={index}
-                                className={`w-3 h-3 rounded-full transition-all cursor-pointer ${
+                                className={`relative w-3 h-3 rounded-full transition-all cursor-pointer after:absolute after:-inset-x-1.5 after:-inset-y-4 after:content-[""] ${
                                   currentSlide === index 
                                     ? "bg-accent-orange scale-110" 
                                     : "bg-neutral-text/30 hover:bg-neutral-text/50"
