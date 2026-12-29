@@ -1,10 +1,9 @@
-import { useEffect, useRef, forwardRef, useImperativeHandle, useState } from 'react';
+import { useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
-import { GlitchPass } from 'three/examples/jsm/postprocessing/GlitchPass';
 import { DotScreenPass } from 'three/examples/jsm/postprocessing/DotScreenPass';
 
 // Componente SphereAnimation con forwardRef para permitir referencias
@@ -18,9 +17,9 @@ const SphereAnimation = forwardRef(function SphereAnimation(props, ref) {
     opacity = 1.0
   } = props;
   
-  // Usar useState para los parámetros que pueden cambiar dinámicamente
-  const [deformAmount, setDeformAmount] = useState(props.deformAmount || 0.3);
-  const [rotationSpeed, setRotationSpeed] = useState(props.rotationSpeed || 0.5);
+  // Refs y no estado: cambiarlos no debe crear otra escena ni otro contexto WebGL
+  const deformAmount = useRef(props.deformAmount || 0.3);
+  const rotationSpeed = useRef(props.rotationSpeed || 0.5);
 
   // Referencias para el contenedor y elementos de Three.js
   const mountRef = useRef(null);
@@ -47,7 +46,7 @@ const SphereAnimation = forwardRef(function SphereAnimation(props, ref) {
         
         for (let i = 0; i < vertices.length; i += 3) {
           // Factor de deformación basado en la posición del mouse
-          const mouseDeform = (Math.abs(x) + Math.abs(y)) * deformAmount * 0.5;
+          const mouseDeform = (Math.abs(x) + Math.abs(y)) * deformAmount.current * 0.5;
           
           // Aplicar deformación
           vertices[i] = originalVertices[i] + (Math.random() - 0.5) * mouseDeform;
@@ -62,9 +61,8 @@ const SphereAnimation = forwardRef(function SphereAnimation(props, ref) {
     // Método para actualizar parámetros como deformación y velocidad de rotación
     updateParams: (newDeformAmount, newRotationSpeed) => {
       if (sphereRef.current) {
-        // Actualizar estados en lugar de reasignar constantes
-        setDeformAmount(newDeformAmount);
-        setRotationSpeed(newRotationSpeed * 0.005);
+        deformAmount.current = newDeformAmount;
+        rotationSpeed.current = newRotationSpeed * 0.005;
         
         // Aplicamos algo de deformación aleatoria para reflejar el cambio de inmediato
         const vertices = sphereRef.current.geometry.attributes.position.array;
@@ -99,10 +97,12 @@ const SphereAnimation = forwardRef(function SphereAnimation(props, ref) {
     cameraRef.current = camera;
     
     // Configurar renderizador
-    const renderer = new THREE.WebGLRenderer({ 
-      antialias: true,
-      alpha: true
-    });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      return; // Sin WebGL la página funciona igual, sin la esfera
+    }
     renderer.setSize(mountRef.current.clientWidth, mountRef.current.clientHeight);
     renderer.setClearColor(0x2da37a, 0); // Fondo transparente
     rendererRef.current = renderer;
@@ -173,23 +173,26 @@ const SphereAnimation = forwardRef(function SphereAnimation(props, ref) {
     
     composerRef.current = composer;
     
+    // Con movimiento reducido la esfera queda quieta
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     // Función para actualizar la animación
     const animate = () => {
       if (sphereRef.current) {
         // Rotar la esfera
-        sphereRef.current.rotation.x += rotationSpeed * 0.5;
-        sphereRef.current.rotation.y += rotationSpeed;
+        sphereRef.current.rotation.x += rotationSpeed.current * 0.5;
+        sphereRef.current.rotation.y += rotationSpeed.current;
         
         // Aplicar deformación sutil
-        if (deformAmount > 0) {
+        if (deformAmount.current > 0) {
           const vertices = sphereRef.current.geometry.attributes.position.array;
           const originalVertices = sphereRef.current.geometry.userData.originalPositions;
           
           for (let i = 0; i < vertices.length; i += 3) {
             // Restauramos posición y aplicamos deformación más suave
-            vertices[i] = originalVertices[i] + (Math.random() - 0.5) * deformAmount * 0.5;
-            vertices[i + 1] = originalVertices[i + 1] + (Math.random() - 0.5) * deformAmount * 0.5;
-            vertices[i + 2] = originalVertices[i + 2] + (Math.random() - 0.5) * deformAmount * 0.5;
+            vertices[i] = originalVertices[i] + (Math.random() - 0.5) * deformAmount.current * 0.5;
+            vertices[i + 1] = originalVertices[i + 1] + (Math.random() - 0.5) * deformAmount.current * 0.5;
+            vertices[i + 2] = originalVertices[i + 2] + (Math.random() - 0.5) * deformAmount.current * 0.5;
           }
           
           sphereRef.current.geometry.attributes.position.needsUpdate = true;
@@ -203,7 +206,7 @@ const SphereAnimation = forwardRef(function SphereAnimation(props, ref) {
       if (composerRef.current) composerRef.current.render();
       
       // Programar próximo frame
-      requestRef.current = requestAnimationFrame(animate);
+      if (!reduced) requestRef.current = requestAnimationFrame(animate);
     };
     
     // Iniciar la animación
@@ -232,11 +235,14 @@ const SphereAnimation = forwardRef(function SphereAnimation(props, ref) {
     return () => {
       window.removeEventListener('resize', handleResize);
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
-      if (mountRef.current && rendererRef.current) {
-        mountRef.current.removeChild(rendererRef.current.domElement);
-      }
+      controls.dispose();
+      composer.dispose();
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
     };
-  }, [deformAmount, rotationSpeed, sphereColor, lightColor, wireframe, opacity]);
+  }, [sphereColor, lightColor, wireframe, opacity]);
 
   return (
     <div 

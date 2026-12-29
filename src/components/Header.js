@@ -21,8 +21,7 @@ export default function Header() {
 
   // Menu items
   const menuItems = [
-    { name: 'Inicio', href: '#' },
-    { name: 'Servicios', href: '#services' },
+    { name: 'Inicio', href: '/' },
     { name: 'Colección', href: '#collection' },
     { name: 'Noticias', href: '#news' }
   ];
@@ -63,7 +62,7 @@ export default function Header() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <a href="#" className="flex items-center">
+          <a href="/" className="flex items-center">
             <span className="text-accent-orange">O</span>
             <span>rchid</span>
           </a>
@@ -106,7 +105,7 @@ export default function Header() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
           >
-            Unirse
+            Ver colección
           </motion.a>
         </div>
 
@@ -120,7 +119,7 @@ export default function Header() {
           <button 
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="p-2 rounded-lg focus:outline-none transition-colors hover:bg-neutral-bg-tertiary"
-            aria-label="Toggle menu"
+            aria-label="Abrir o cerrar el menú"
           >
             <svg 
               width="24" 
@@ -166,7 +165,7 @@ export default function Header() {
                 className="mx-6 mt-4 py-3 text-center rounded-inv-sm bg-accent-orange text-neutral-bg font-medium uppercase transition-colors hover:bg-accent-orange/90"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Join Now
+                Ver colección
               </a>
             </div>
           </motion.div>
