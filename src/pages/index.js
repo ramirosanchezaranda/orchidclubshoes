@@ -25,8 +25,7 @@ export default function Home() {
 
   // Función para cambiar slides
   const changeSlide = (direction) => {
-    const newSlide = (currentSlide + direction + images.length) % images.length;
-    setCurrentSlide(newSlide);
+    setCurrentSlide((slide) => (slide + direction + images.length) % images.length);
     setSliderKey(Date.now()); // Forzar rerenderizado
   };
 
@@ -37,11 +36,6 @@ export default function Home() {
     }, 6000);
     return () => clearInterval(interval);
   }, []);
-
-  // Debug para ver si el slider está cambiando
-  useEffect(() => {
-    console.log(`Current slide changed to: ${currentSlide}`);
-  }, [currentSlide]);
 
   // Scroll progress tracking
   useEffect(() => {
@@ -157,6 +151,10 @@ export default function Home() {
         style={{ width: `${scrollProgress}%` }}
       />
 
+      <Head>
+        <title>Orchid Shoes Club | Zapatillas</title>
+      </Head>
+
       <Header />
 
       <main className="overflow-x-hidden pt-16">
@@ -237,7 +235,7 @@ export default function Home() {
                           <button 
                             className="h-10 w-10 flex items-center justify-center rounded-full border border-neutral-text/30 hover:bg-accent-orange hover:border-accent-orange transition-all"
                             onClick={() => changeSlide(-1)}
-                            aria-label="Previous slide"
+                            aria-label="Imagen anterior"
                           >
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <path d="M19 12H5M12 19l-7-7 7-7"/>
@@ -256,14 +254,14 @@ export default function Home() {
                                   setCurrentSlide(index);
                                   setSliderKey(Date.now()); // Fuerza la actualización
                                 }}
-                                aria-label={`Go to slide ${index + 1}`}
+                                aria-label={`Ir a la imagen ${index + 1}`}
                               ></button>
                             ))}
                           </div>
                           <button 
                             className="h-10 w-10 flex items-center justify-center rounded-full border border-neutral-text/30 hover:bg-accent-orange hover:border-accent-orange transition-all"
                             onClick={() => changeSlide(1)}
-                            aria-label="Next slide"
+                            aria-label="Imagen siguiente"
                           >
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <path d="M5 12h14M12 5l7 7-7 7"/>
@@ -291,7 +289,7 @@ export default function Home() {
             </div>
             
             {/* Features Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+            <div id="collection" className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
               <div className="lg:col-span-4 p-6 bg-neutral-bg-secondary rounded-2xl">
                 <div className="h-40 rounded-xl mb-6 overflow-hidden flex items-center justify-center bg-neutral-bg-tertiary">
                   <img 
@@ -307,7 +305,7 @@ export default function Home() {
                   <p className="text-sm text-neutral-text-secondary mb-6">
                     Nos encantamos de ofrecer un servicio de calzado de primera clase a nuestros miembros valiosos.
                   </p>
-                  <CTAButton text="Reservar Ahora" primary={true} className="text-sm px-6 py-2 inline-block" />
+                  <CTAButton text="Ver novedades" primary={true} href="#news" className="text-sm px-6 py-2 inline-block" />
                 </div>
               </div>
               
@@ -366,27 +364,9 @@ export default function Home() {
               <div className="flex flex-col justify-center">
                 <h2 className="text-3xl font-bold uppercase tracking-tighter mb-6">Novedades de Calzado</h2>
                 <p className="text-neutral-text-secondary mb-8">
-                  Encuentra lo nuevo y suscribete a las últimas noticias y ofertas.
+                  Encontrá los últimos modelos de la colección.
                 </p>
                 
-                <form className="space-y-4">
-                  <input
-                    type="text"
-                    placeholder="Nombre"
-                    className="w-full bg-neutral-bg border border-neutral-text/20 rounded-lg p-3 focus:outline-none focus:border-accent-orange"
-                  />
-                  <input
-                    type="email"
-                    placeholder="Correo Electrónico"
-                    className="w-full bg-neutral-bg border border-neutral-text/20 rounded-lg p-3 focus:outline-none focus:border-accent-orange"
-                  />
-                  <button className="bg-accent-orange text-neutral-bg font-medium py-3 px-6 rounded-lg w-full hover:bg-accent-orange/90 transition-colors">
-                    Suscribirse
-                  </button>
-                  <p className="text-xs text-neutral-text-secondary">
-                    Tus datos serán utilizados de acuerdo con nuestra política de privacidad.
-                  </p>
-                </form>
               </div>
             </div>
           </div>
